@@ -41,7 +41,9 @@ yarn-error.log*
 next-env.d.ts
 
 # dataset
+/data
 /data/raw/
+/public/data
 
 # Dependencies
 node_modules/

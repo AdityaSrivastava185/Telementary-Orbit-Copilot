@@ -2,79 +2,280 @@ import path from "node:path";
 import { readFile } from "node:fs/promises";
 import { parse } from "csv-parse/sync";
 
+// --------------------------------------------------
+// 1. Type definitions
+// --------------------------------------------------
+
+type AnomalyRange = [number, number];
+
+interface Channel {
+  channelId: string;
+  spacecraft: string;
+  anomalySequences: AnomalyRange[];
+  classes: string[];
+  numValues: number;
+}
+
+interface CsvRow {
+  chan_id: string;
+  spacecraft: string;
+  anomaly_sequences: string;
+  class: string;
+  num_values: string;
+}
+
+// --------------------------------------------------
+// 2. Parse anomaly classes
+// --------------------------------------------------
+
+function parseClasses(value: string): string[] {
+  const cleanedValue = value.trim();
+
+  if (!cleanedValue.startsWith("[") || !cleanedValue.endsWith("]")) {
+    throw new Error(`Invalid class format: ${value}`);
+  }
+
+  const content = cleanedValue.slice(1, -1).trim();
+
+  if (content === "") {
+    return [];
+  }
+
+  return content.split(",").map((item) => item.trim());
+}
+
+// --------------------------------------------------
+// 3. Validate anomaly sequences
+// --------------------------------------------------
+
+function parseAnomalySequences(value: string): AnomalyRange[] {
+  const parsed: unknown = JSON.parse(value);
+
+  if (!Array.isArray(parsed)) {
+    throw new Error("Anomaly sequences must be an array.");
+  }
+
+  const ranges: AnomalyRange[] = [];
+
+  for (const range of parsed) {
+    if (!Array.isArray(range) || range.length !== 2) {
+      throw new Error(`Invalid anomaly range: ${JSON.stringify(range)}`);
+    }
+
+    const [start, end]: unknown[] = range;
+
+    if (
+      typeof start !== "number" ||
+      typeof end !== "number" ||
+      !Number.isSafeInteger(start) ||
+      !Number.isSafeInteger(end)
+    ) {
+      throw new Error(
+        `Anomaly range must contain two integers: ${JSON.stringify(range)}`,
+      );
+    }
+
+    ranges.push([start, end]);
+  }
+
+  return ranges;
+}
+
+// --------------------------------------------------
+// 4. Transform a CSV row into a Channel object
+// --------------------------------------------------
+
+function transformChannel(row: CsvRow): Channel {
+  const numValues = Number(row.num_values);
+
+  if (!Number.isSafeInteger(numValues) || numValues <= 0) {
+    throw new Error(`Invalid num_values: ${row.num_values}`);
+  }
+
+  return {
+    channelId: row.chan_id.trim(),
+    spacecraft: row.spacecraft.trim(),
+    anomalySequences: parseAnomalySequences(row.anomaly_sequences),
+    classes: parseClasses(row.class),
+    numValues,
+  };
+}
+
+// --------------------------------------------------
+// 5. Validate an individual channel
+// --------------------------------------------------
+
+function validateChannel(channel: Channel): string[] {
+  const errors: string[] = [];
+
+  if (!channel.channelId) {
+    errors.push("Channel ID is empty.");
+  }
+
+  if (!["SMAP", "MSL"].includes(channel.spacecraft)) {
+    errors.push(`Unknown spacecraft: ${channel.spacecraft}`);
+  }
+
+  if (!Number.isSafeInteger(channel.numValues) || channel.numValues <= 0) {
+    errors.push("numValues must be a positive integer.");
+  }
+
+  if (channel.classes.length !== channel.anomalySequences.length) {
+    errors.push(
+      `Class count (${channel.classes.length}) does not match anomaly count (${channel.anomalySequences.length}).`,
+    );
+  }
+
+  const allowedClasses = ["point", "contextual"];
+
+  for (const anomalyClass of channel.classes) {
+    if (!allowedClasses.includes(anomalyClass)) {
+      errors.push(`Unknown anomaly class: ${anomalyClass}`);
+    }
+  }
+
+  for (const [index, range] of channel.anomalySequences.entries()) {
+    const [start, end] = range;
+
+    if (start < 0) {
+      errors.push(`Anomaly ${index}: start timestep cannot be negative.`);
+    }
+
+    if (end < start) {
+      errors.push(`Anomaly ${index}: end timestep is before start timestep.`);
+    }
+
+    if (end >= channel.numValues) {
+      errors.push(
+        `Anomaly ${index}: end timestep ${end} exceeds the channel boundary (${channel.numValues - 1}).`,
+      );
+    }
+  }
+
+  return errors;
+}
+
+// --------------------------------------------------
+// 6. Main CSV processing function
+// --------------------------------------------------
+
 async function inspectCsv() {
-  // 1. Find the CSV file.
   const filePath = path.resolve("data/raw/labeled_anomalies.csv");
 
-  // 2. Read the file as text.
   const csvContent = await readFile(filePath, "utf-8");
 
-  // 3. Convert CSV text into JavaScript records.
   const rows = parse(csvContent, {
     columns: true,
     skip_empty_lines: true,
     trim: true,
-  }) as Record<string, string>[];
+  }) as CsvRow[];
 
-  // converting num_values into a number
+  console.log("Total CSV rows:", rows.length);
 
-  const firstRow = rows[0];
+  // Transform every CSV row.
+  const channels: Channel[] = [];
+  const transformationErrors: string[] = [];
 
-  if (!firstRow) {
-    throw new Error("Invalid num_values in csv");
+  for (const [index, row] of rows.entries()) {
+    try {
+      channels.push(transformChannel(row));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+
+      transformationErrors.push(
+        `CSV row ${index + 2}, channel ${row.chan_id}: ${message}`,
+      );
+    }
   }
 
-  const expectedValues = Number(firstRow.num_values);
+  console.log("Successfully transformed:", channels.length);
+  console.log("Transformation errors:", transformationErrors.length);
 
-  if (!Number.isInteger(expectedValues)) {
-    throw new Error("Invalid num_values in csv");
+  // Validate every transformed channel.
+  const validationErrors: string[] = [];
+
+  for (const channel of channels) {
+    const errors = validateChannel(channel);
+
+    for (const error of errors) {
+      validationErrors.push(`${channel.channelId}: ${error}`);
+    }
   }
 
-  // anomaly sequence
-  console.log("======Anomaly sequence========");
-  const anomalySequences = JSON.parse(firstRow.anomaly_sequences);
-  console.log("\nParsed anomaly sequences:");
-  console.log(anomalySequences);
+  // Identify duplicate channel IDs.
+  const channelCounts = new Map<string, number>();
 
-  console.log("First anomaly:", anomalySequences[0]);
-  console.log("Number of anomalies:", anomalySequences.length);
+  for (const channel of channels) {
+    const currentCount = channelCounts.get(channel.channelId) ?? 0;
+    channelCounts.set(channel.channelId, currentCount + 1);
+  }
 
-  console.log("\nConverted value:");
-  console.log("Original:", firstRow.num_values);
-  console.log("Converted:", expectedValues);
-  console.log("Type:", typeof expectedValues);
+  const duplicateIds = [...channelCounts.entries()].filter(
+    ([, count]) => count > 1,
+  );
 
-  console.log("\nAnomaly classes:");
-  console.log("Original:", firstRow.class);
+  // Display results.
+  console.log("\n========== VALIDATION REPORT ==========");
 
-  const anomalyClasses = firstRow.class
-    .replace("[", "")
-    .replace("]", "")
-    .split(",")
-    .map((value) => value.trim());
+  console.log("Total channels:", channels.length);
+  console.log("Transformation errors:", transformationErrors.length);
+  console.log("Validation errors:", validationErrors.length);
 
-  console.log("Parsed:", anomalyClasses);
-  console.log("Number of classes:", anomalyClasses.length);
+  console.log("\nTransformation errors:");
 
-  console.log("======Anomaly sequence========");
+  if (transformationErrors.length === 0) {
+    console.log("None");
+  } else {
+    transformationErrors.forEach(console.error);
+  }
 
-  // 4. Inspect the results.
-  console.log("Total rows:", rows.length);
-  console.log("\nColumn names:", Object.keys(rows[0] ?? {}));
+  console.log("\nValidation errors:");
 
-  console.log("\nFirst channel:");
-  console.log(rows[0]);
+  if (validationErrors.length === 0) {
+    console.log("None");
+  } else {
+    validationErrors.forEach(console.error);
+  }
 
-  console.log("\nChannel ID:", rows[0]?.chan_id);
-  console.log("Spacecraft:", rows[0]?.spacecraft);
-  console.log("Anomaly sequences:", rows[0]?.anomaly_sequences);
-  console.log("Class:", rows[0]?.class);
-  console.log("Expected values:", rows[0]?.num_values);
-  console.log("expected value: ", rows[0]?.num_values);
-  //   console.log(typeof(rows[0]?.num_values));
+  console.log("\nDuplicate channel IDs:");
+
+  if (duplicateIds.length === 0) {
+    console.log("None");
+  } else {
+    duplicateIds.forEach(([id, count]) => {
+      console.log(`${id}: appears ${count} times`);
+    });
+  }
+
+  // Inspect duplicate P-2 records
+  const p2Records = rows.filter((row) => row.chan_id === "P-2");
+
+  console.log("\n========== P-2 DUPLICATE INVESTIGATION ==========");
+
+  console.log("Number of P-2 records:", p2Records.length);
+
+  for (const [index, record] of p2Records.entries()) {
+    console.log(`\nP-2 Record ${index + 1}:`);
+
+    console.log("Spacecraft:", record.spacecraft);
+    console.log("Anomaly sequences:", record.anomaly_sequences);
+    console.log("Classes:", record.class);
+    console.log("Number of values:", record.num_values);
+  }
+
+  console.log("\n=================================================");
+
+  console.log("\nFirst transformed channel:");
+  console.dir(channels[0], { depth: null });
+
+  console.log("\n======================================");
+
+  if (transformationErrors.length > 0 || validationErrors.length > 0) {
+    throw new Error("CSV processing failed. Review the errors above.");
+  }
 }
 
 inspectCsv().catch((error: unknown) => {
-  console.error("Failed to inspect CSV:", error);
+  console.error("\nCSV processing failed:", error);
   process.exitCode = 1;
 });

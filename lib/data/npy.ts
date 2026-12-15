@@ -44,7 +44,9 @@ export async function loadTelemetryChannel(
   const values: number[] = [];
 
   for (let i = 0; i < timesteps; i++) {
-    const value = data[i * features];
+    const numericData = data as unknown as ArrayLike<number>;
+
+const value = numericData[i * features];
 
     if (value === undefined) {
       throw new Error(`Missing telemetry value at timestep ${i}`);
