@@ -29,7 +29,7 @@ export function Sidebar({
   }, [filteredChannels]);
 
   return (
-    <aside className="hidden w-[260px] shrink-0 border rounded-xl border-border/40  bg-sidebar/30 lg:flex lg:flex-col m-2">
+    <aside className="hidden max-h-screen overflow-hidden h-full w-[260px] shrink-0 border rounded-xl border-border/40  bg-sidebar/30 lg:flex lg:flex-col m-2">
       <div className="flex h-[76px] items-center gap-3 border-b border-border/50  px-5">
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-card text-foreground">
           <Orbit size={20} />
@@ -76,7 +76,7 @@ export function Sidebar({
 
           return (
             <div key={spacecraft}>
-              <p className="mb-2 px-2 text-sm font-medium tracking-wider text-muted-foreground">
+              <p className="mb-2 px-2 text-sm font-medium tracking-wider text-accent-foreground">
                 {spacecraft}
               </p>
 
