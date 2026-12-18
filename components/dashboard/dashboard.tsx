@@ -71,23 +71,23 @@ export function Dashboard({
         onChannelSelect={handleChannelSelect}
       />
 
-      <main className="min-w-0 flex-1 px-6 py-7 lg:px-9">
+      <main className="min-w-0 flex-1 px-6 py-7 lg:px-9 bg-sidebar/30 m-2 border border-border/40 rounded-xl">
         <div className="mx-auto max-w-[1600px] space-y-7">
           <header className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="mb-2 text-xs font-medium uppercase tracking-[0.2em]">
+              <p className="mb-2 text-xs font-medium">
                 Mission Control / Telemetry
               </p>
               <h1 className="text-2xl font-semibold tracking-tight">
                 Telemetry Overview
               </h1>
-              <p className="mt-1 text-sm text-zinc-500">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Monitor spacecraft telemetry and investigate anomalies.
               </p>
             </div>
 
             <div className="flex items-center gap-2 rounded-lg border border-border px-3 py-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              <span className="h-2 w-2 rounded-full bg-green-400" />
               <span className="text-xs">
                 Dataset loaded
               </span>
@@ -125,7 +125,7 @@ export function Dashboard({
             </div>
           </div>
 
-          <footer className="border-t border-border pt-4 text-xs text-muted-foreground">
+          <footer className="border-t border-border/40 pt-4 text-xs text-muted-foreground">
             Telemetry Orbit Copilot · Data source: NASA SMAP / MSL anomaly dataset
           </footer>
         </div>

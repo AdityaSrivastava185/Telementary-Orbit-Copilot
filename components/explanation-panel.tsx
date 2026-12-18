@@ -29,7 +29,7 @@ export function ExplanationPanel({ state, onRetry }: { state: State; onRetry: ()
       {state.status === "error" && (
         <div className="mt-3 space-y-3">
           <p className="text-sm text-red-300">{state.message}</p>
-          <button onClick={onRetry} className="rounded-md border border-white/10 px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/5">
+          <button onClick={onRetry} className="rounded-md border border-white/10 px-3 py-1.5 text-xs muted-foreground hover:bg-white/5">
             Try again
           </button>
         </div>

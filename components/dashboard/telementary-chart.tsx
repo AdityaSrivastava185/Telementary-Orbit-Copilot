@@ -41,18 +41,18 @@ export function TelemetryChart({
   );
 
   return (
-    <section className="overflow-hidden rounded-xl border border-border bg-background">
+    <section className="overflow-hidden rounded-xl border border-border/40 bg-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
         <div>
           <h3 className="text-sm font-medium text-foreground">
             Telemetry signal
           </h3>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             Normalized measurements across {channel.numValues.toLocaleString()} timesteps
           </p>
         </div>
 
-        <div className="flex items-center gap-4 text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <span className="h-0.5 w-4 bg-orange-400" />
             Telemetry
@@ -75,7 +75,7 @@ export function TelemetryChart({
           >
             <CartesianGrid
               vertical={false}
-              stroke="rgba(255,255,255,0.06)"
+              stroke="var(--border)"
               strokeDasharray="3 3"
             />
 
@@ -106,7 +106,7 @@ export function TelemetryChart({
               axisLine={false}
               tickMargin={10}
               minTickGap={50}
-              tick={{ fill: "#71717a", fontSize: 11 }}
+              tick={{ fill: "var(--chart-2)", fontSize: 11 }}
               tickFormatter={(value) => value.toLocaleString()}
             />
 
@@ -114,13 +114,13 @@ export function TelemetryChart({
               tickLine={false}
               axisLine={false}
               width={45}
-              tick={{ fill: "#71717a", fontSize: 11 }}
+              tick={{ fill: "var(--chart-2)", fontSize: 11 }}
               domain={["auto", "auto"]}
             />
 
             <ChartTooltip
               cursor={{
-                stroke: "rgba(255,255,255,0.2)",
+                stroke: "var(--secondary)",
                 strokeDasharray: "4 4",
               }}
               content={
@@ -145,7 +145,7 @@ export function TelemetryChart({
           </LineChart>
         </ChartContainer>
 
-        <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-[10px] text-muted-foreground">
+        <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-sm text-muted-foreground">
           <span>X axis: timestep index</span>
           <span>
             Showing {chartData.length.toLocaleString()} of{" "}

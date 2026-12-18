@@ -29,8 +29,8 @@ export function Sidebar({
   }, [filteredChannels]);
 
   return (
-    <aside className="hidden w-[260px] shrink-0 border rounded-xl border-border  bg-sidebar/20 lg:flex lg:flex-col m-2">
-      <div className="flex h-[76px] items-center gap-3 border-b border-border  px-5">
+    <aside className="hidden w-[260px] shrink-0 border rounded-xl border-border/40  bg-sidebar/30 lg:flex lg:flex-col m-2">
+      <div className="flex h-[76px] items-center gap-3 border-b border-border/50  px-5">
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-card text-foreground">
           <Orbit size={20} />
         </div>
@@ -58,13 +58,13 @@ export function Sidebar({
         </span>
       </div>
 
-      <div className="mx-4 mt-3 flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.02] px-3">
+      <div className="mx-4 mt-3 flex items-center gap-2 rounded-lg border border-border/20 bg-card text-muted-foreground px-3">
         <Search size={14} className="text-muted-foreground" />
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search channels..."
-          className="h-9 min-w-0 flex-1 bg-transparent text-xs text-zinc-200 outline-none placeholder:text-muted-foreground"
+          className="h-9 min-w-0 flex-1 bg-transparent text-xs text-muted-foregroundoutline-none placeholder:text-muted-foreground"
         />
       </div>
 
@@ -76,7 +76,7 @@ export function Sidebar({
 
           return (
             <div key={spacecraft}>
-              <p className="mb-2 px-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+              <p className="mb-2 px-2 text-sm font-medium tracking-wider text-muted-foreground">
                 {spacecraft}
               </p>
 
@@ -91,19 +91,19 @@ export function Sidebar({
                       onClick={() => onChannelSelect(channel.channelId)}
                       className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs transition-colors ${
                         isSelected
-                          ? "bg-white/[0.08] text-white"
-                          : "text-muted-foreground hover:bg-white/[0.04] hover:text-zinc-200"
+                          ? "bg-border text-foreground"
+                          : "text-muted-foreground hover:bg-border hover:muted-foreground"
                       }`}
                     >
                       <span className="flex items-center gap-2.5">
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${
-                            isSelected ? "bg-orange-400" : "bg-zinc-700"
+                            isSelected ? "bg-foreground" : "bg-chart-3"
                           }`}
                         />
                         {channel.channelId}
                       </span>
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-sm text-muted-foreground">
                         {channel.numValues.toLocaleString()}
                       </span>
                     </button>
@@ -122,7 +122,7 @@ export function Sidebar({
       </nav>
 
       <div className="border-t border-border  px-5 py-4">
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           NASA SMAP / MSL Dataset
         </p>
       </div>

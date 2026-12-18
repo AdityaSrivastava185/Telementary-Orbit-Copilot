@@ -40,17 +40,17 @@ export function StatsCards({ channel }: StatsCardsProps) {
       {stats.map((stat) => (
         <div
           key={stat.label}
-          className="rounded-xl border border-border  bg-[#18181c] p-5"
+          className="rounded-xl border border-border/50  bg-card p-5"
         >
-          <p className="text-xs text-zinc-500">{stat.label}</p>
+          <p className="text-sm text-muted-foreground">{stat.label}</p>
           <p
-            className={`mt-3 text-2xl font-semibold tracking-tight tabular-nums ${
-              stat.highlight ? "text-orange-400" : "text-zinc-100"
+            className={`mt-3 text-2xl font-semibold tabular-nums ${
+              stat.highlight ? "text-orange-400" : "text-accent-foreground"
             }`}
           >
             {stat.value}
           </p>
-          <p className="mt-2 text-[11px] text-muted-foreground">
+          <p className="mt-2 text-sm text-muted-foreground">
             {stat.description}
           </p>
         </div>
