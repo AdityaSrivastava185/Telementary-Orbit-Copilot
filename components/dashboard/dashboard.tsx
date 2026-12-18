@@ -110,7 +110,7 @@ export function Dashboard({
               selectedRange={selectedRange}
             />
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid gap-4 lg:grid-cols-2 border border-border/30 bg-secondary/20 p-7 rounded-xl">
               <AnomalyList
                 channel={selectedChannel}
                 selected={selectedRange}
