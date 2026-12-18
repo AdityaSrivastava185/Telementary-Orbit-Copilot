@@ -1,7 +1,9 @@
-
 "use client";
 
 import { useState } from "react";
+import { AnomalyList, type Range } from "../anomaly-list";
+import { ExplanationPanel } from "../explanation-panel";
+import { useExplanation } from "@/lib/hooks/use-explanation";
 import type {
   ChannelIndexEntry,
   ProcessedChannel,
@@ -24,6 +26,9 @@ export function Dashboard({
     useState(initialChannel);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedRange, setSelectedRange] = useState<Range | null>(null);
+
+  const { state: explanation, explain, reset } = useExplanation();
 
   async function handleChannelSelect(channelId: string) {
     if (channelId === selectedChannel.channelId) return;
@@ -42,6 +47,10 @@ export function Dashboard({
 
       const channel: ProcessedChannel = await response.json();
       setSelectedChannel(channel);
+
+      // The old selection belongs to the old channel, so clear it
+      setSelectedRange(null);
+      reset();
     } catch {
       setError("Unable to load this channel. Please try again.");
     } finally {
@@ -49,8 +58,13 @@ export function Dashboard({
     }
   }
 
+  function handleAnomalySelect(range: Range) {
+    setSelectedRange(range);
+    explain(selectedChannel.channelId, range.start, range.end);
+  }
+
   return (
-    <div className="flex min-h-screen bg-[#101013] text-white">
+    <div className="flex min-h-screen">
       <Sidebar
         channels={channels}
         selectedChannelId={selectedChannel.channelId}
@@ -61,7 +75,7 @@ export function Dashboard({
         <div className="mx-auto max-w-[1600px] space-y-7">
           <header className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-zinc-500">
+              <p className="mb-2 text-xs font-medium uppercase tracking-[0.2em]">
                 Mission Control / Telemetry
               </p>
               <h1 className="text-2xl font-semibold tracking-tight">
@@ -72,9 +86,9 @@ export function Dashboard({
               </p>
             </div>
 
-            <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
+            <div className="flex items-center gap-2 rounded-lg border border-border px-3 py-2">
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
-              <span className="text-xs text-zinc-300">
+              <span className="text-xs">
                 Dataset loaded
               </span>
             </div>
@@ -91,11 +105,28 @@ export function Dashboard({
 
             <StatsCards channel={selectedChannel} />
 
-            <TelemetryChart channel={selectedChannel} />
+            {/* <TelemetryChart
+              channel={selectedChannel}
+              selectedRange={selectedRange}
+            /> */}
+
+            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+              <AnomalyList
+                channel={selectedChannel}
+                selected={selectedRange}
+                onSelect={handleAnomalySelect}
+              />
+              <ExplanationPanel
+                state={explanation}
+                onRetry={() =>
+                  selectedRange && handleAnomalySelect(selectedRange)
+                }
+              />
+            </div>
           </div>
 
           <footer className="border-t border-white/[0.06] pt-4 text-xs text-zinc-600">
-            Telemetry Copilot · Data source: NASA SMAP / MSL anomaly dataset
+            Telemetry Orbit Copilot · Data source: NASA SMAP / MSL anomaly dataset
           </footer>
         </div>
       </main>

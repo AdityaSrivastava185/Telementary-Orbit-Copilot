@@ -436,10 +436,6 @@ async function processDataset() {
   }
 }
 
-// Helper to retain the typed anomaly array.
-function rangesToUse(ranges: AnomalyRange[]): AnomalyRange[] {
-  return ranges;
-}
 
 processDataset().catch((error: unknown) => {
   console.error("\nDataset processing failed:", error);

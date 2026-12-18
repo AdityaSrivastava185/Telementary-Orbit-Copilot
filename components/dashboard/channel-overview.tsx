@@ -15,16 +15,16 @@ export function ChannelOverview({ channel }: ChannelOverviewProps) {
   return (
     <section className="mb-5 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <div className="mb-2 flex items-center gap-2 text-xs text-zinc-500">
+        <div className="mb-2 flex items-center gap-2 text-xs">
           <RadioTower size={14} />
           <span>{channel.spacecraft} SPACECRAFT</span>
-          <span className="text-zinc-700">/</span>
+          <span className="">/</span>
           <span>CHANNEL {channel.channelId}</span>
         </div>
 
         <h2 className="text-xl font-semibold tracking-tight">
           {channel.channelId}
-          <span className="ml-3 align-middle text-xs font-normal text-zinc-500">
+          <span className="ml-3 align-middle text-xs font-normal ">
             Telemetry channel
           </span>
         </h2>
@@ -32,22 +32,22 @@ export function ChannelOverview({ channel }: ChannelOverviewProps) {
 
       <div className="flex items-center gap-5 text-xs">
         <div>
-          <p className="text-zinc-600">Measurements</p>
-          <p className="mt-1 font-medium tabular-nums text-zinc-300">
+          <p className="">Measurements</p>
+          <p className="mt-1 font-medium tabular-nums">
             {channel.numValues.toLocaleString()}
           </p>
         </div>
         <div className="h-8 w-px bg-white/10" />
         <div>
-          <p className="text-zinc-600">Annotation sets</p>
-          <p className="mt-1 font-medium tabular-nums text-zinc-300">
+          <p className="">Annotation sets</p>
+          <p className="mt-1 font-medium tabular-nums">
             {channel.annotationSets.length}
           </p>
         </div>
         <div className="h-8 w-px bg-white/10" />
         <div>
-          <p className="text-zinc-600">Anomalies</p>
-          <p className="mt-1 font-medium tabular-nums text-orange-400">
+          <p className="">Anomalies</p>
+          <p className="mt-1 font-medium tabular-nums ">
             {anomalyCount}
           </p>
         </div>

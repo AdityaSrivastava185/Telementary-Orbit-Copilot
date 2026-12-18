@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -21,6 +20,7 @@ import type { ProcessedChannel } from "@/lib/data/types";
 
 interface TelemetryChartProps {
   channel: ProcessedChannel;
+  selectedRange?: { start: number; end: number } | null;
 }
 
 const chartConfig = {
@@ -30,7 +30,10 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-export function TelemetryChart({ channel }: TelemetryChartProps) {
+export function TelemetryChart({
+  channel,
+  selectedRange,
+}: TelemetryChartProps) {
   const chartData = channel.telemetry.sampledPoints;
 
   const anomalies = channel.annotationSets.flatMap((set) =>
@@ -76,18 +79,24 @@ export function TelemetryChart({ channel }: TelemetryChartProps) {
               strokeDasharray="3 3"
             />
 
-            {anomalies.map((anomaly, index) => (
-              <ReferenceArea
-                key={`${anomaly.start}-${anomaly.end}-${index}`}
-                x1={anomaly.start}
-                x2={anomaly.end}
-                fill="#ef4444"
-                fillOpacity={0.13}
-                stroke="#ef4444"
-                strokeOpacity={0.35}
-                strokeDasharray="3 3"
-              />
-            ))}
+            {anomalies.map((anomaly, index) => {
+              const isSelected =
+                selectedRange?.start === anomaly.start &&
+                selectedRange?.end === anomaly.end;
+
+              return (
+                <ReferenceArea
+                  key={`${anomaly.start}-${anomaly.end}-${index}`}
+                  x1={anomaly.start}
+                  x2={anomaly.end}
+                  fill="#ef4444"
+                  fillOpacity={isSelected ? 0.35 : 0.13}
+                  stroke="#ef4444"
+                  strokeOpacity={isSelected ? 0.9 : 0.35}
+                  strokeDasharray="3 3"
+                />
+              );
+            })}
 
             <XAxis
               dataKey="timestep"
@@ -125,7 +134,7 @@ export function TelemetryChart({ channel }: TelemetryChartProps) {
             />
 
             <Line
-              type="monotone"
+              type="linear"
               dataKey="value"
               stroke="var(--color-value)"
               strokeWidth={1.5}
@@ -137,7 +146,7 @@ export function TelemetryChart({ channel }: TelemetryChartProps) {
         </ChartContainer>
 
         <div className="mt-3 flex items-center justify-between border-t border-white/[0.06] pt-3 text-[10px] text-zinc-600">
-          <span>Time → Timestep index</span>
+          <span>X axis: timestep index</span>
           <span>
             Showing {chartData.length.toLocaleString()} of{" "}
             {channel.numValues.toLocaleString()} points
