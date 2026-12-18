@@ -10,7 +10,7 @@ export function ExplanationPanel({ state, onRetry }: { state: State; onRetry: ()
   return (
     <section
       aria-live="polite"
-      className="rounded-xl border border-white/[0.07] bg-[#18181c] p-5"
+      className="rounded-xl border border-border  bg-[#18181c] p-5"
     >
       <h3 className="text-sm font-medium text-zinc-100">Explanation</h3>
 
@@ -54,7 +54,7 @@ export function ExplanationPanel({ state, onRetry }: { state: State; onRetry: ()
               {state.data.possibleCauses.map((c) => <li key={c}>{c}</li>)}
             </ul>
           </div>
-          <p className="border-t border-white/[0.06] pt-3 text-[11px] text-zinc-600">
+          <p className="border-t border-borderpt-3 text-[11px] text-muted-foreground">
             AI-generated from summary statistics. Not NASA analysis. Possible causes are guesses, not findings.
           </p>
         </div>

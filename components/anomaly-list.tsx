@@ -36,7 +36,7 @@ export function AnomalyList({ channel, selected, onSelect }: Props) {
               className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-left text-sm transition-colors ${
                 active
                   ? "border-orange-400/40 bg-orange-500/10 text-zinc-100"
-                  : "border-white/[0.07] text-zinc-400 hover:bg-white/[0.04]"
+                  : "border-border  text-zinc-400 hover:bg-white/[0.04]"
               }`}
             >
               <span className="tabular-nums">

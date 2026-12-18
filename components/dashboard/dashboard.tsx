@@ -105,10 +105,10 @@ export function Dashboard({
 
             <StatsCards channel={selectedChannel} />
 
-            {/* <TelemetryChart
+            <TelemetryChart
               channel={selectedChannel}
               selectedRange={selectedRange}
-            /> */}
+            />
 
             <div className="mt-6 grid gap-4 lg:grid-cols-2">
               <AnomalyList
@@ -125,7 +125,7 @@ export function Dashboard({
             </div>
           </div>
 
-          <footer className="border-t border-white/[0.06] pt-4 text-xs text-zinc-600">
+          <footer className="border-t border-border pt-4 text-xs text-muted-foreground">
             Telemetry Orbit Copilot · Data source: NASA SMAP / MSL anomaly dataset
           </footer>
         </div>

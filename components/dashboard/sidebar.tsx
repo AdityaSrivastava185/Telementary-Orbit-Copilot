@@ -29,45 +29,42 @@ export function Sidebar({
   }, [filteredChannels]);
 
   return (
-    <aside className="hidden w-[260px] shrink-0 border-r border-white/[0.07] bg-[#141418] lg:flex lg:flex-col">
-      <div className="flex h-[76px] items-center gap-3 border-b border-white/[0.07] px-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-500/10 text-orange-400">
+    <aside className="hidden w-[260px] shrink-0 border rounded-xl border-border  bg-sidebar/20 lg:flex lg:flex-col m-2">
+      <div className="flex h-[76px] items-center gap-3 border-b border-border  px-5">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-card text-foreground">
           <Orbit size={20} />
         </div>
         <div>
-          <p className="text-sm font-semibold tracking-wide">Telemetry</p>
-          <p className="text-[10px] uppercase tracking-[0.18em] text-zinc-500">
-            Copilot
-          </p>
+          <p className="text-md font-semibold tracking-wide">Telemetry Copilot</p>
         </div>
       </div>
 
       <div className="px-4 pt-6">
-        <p className="mb-3 px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
+        <p className="mb-3 px-2 text-sm font-semibold text-foreground">
           Workspace
         </p>
-        <div className="flex items-center gap-3 rounded-lg bg-orange-500/10 px-3 py-2.5 text-sm text-orange-400">
+        <div className="flex items-center gap-3 rounded-lg bg-card px-3 py-2.5 text-sm text-muted-foreground">
           <Activity size={16} />
           <span>Telemetry Explorer</span>
         </div>
       </div>
 
       <div className="mt-8 flex items-center justify-between px-6">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
+        <p className="text-sm font-semibold text-foreground">
           Data channels
         </p>
-        <span className="text-xs tabular-nums text-zinc-600">
+        <span className="text-xs tabular-nums text-muted-foreground">
           {channels.length}
         </span>
       </div>
 
       <div className="mx-4 mt-3 flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.02] px-3">
-        <Search size={14} className="text-zinc-500" />
+        <Search size={14} className="text-muted-foreground" />
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search channels..."
-          className="h-9 min-w-0 flex-1 bg-transparent text-xs text-zinc-200 outline-none placeholder:text-zinc-600"
+          className="h-9 min-w-0 flex-1 bg-transparent text-xs text-zinc-200 outline-none placeholder:text-muted-foreground"
         />
       </div>
 
@@ -79,7 +76,7 @@ export function Sidebar({
 
           return (
             <div key={spacecraft}>
-              <p className="mb-2 px-2 text-[10px] font-medium uppercase tracking-wider text-zinc-600">
+              <p className="mb-2 px-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                 {spacecraft}
               </p>
 
@@ -95,7 +92,7 @@ export function Sidebar({
                       className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs transition-colors ${
                         isSelected
                           ? "bg-white/[0.08] text-white"
-                          : "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-200"
+                          : "text-muted-foreground hover:bg-white/[0.04] hover:text-zinc-200"
                       }`}
                     >
                       <span className="flex items-center gap-2.5">
@@ -106,7 +103,7 @@ export function Sidebar({
                         />
                         {channel.channelId}
                       </span>
-                      <span className="text-[10px] text-zinc-600">
+                      <span className="text-[10px] text-muted-foreground">
                         {channel.numValues.toLocaleString()}
                       </span>
                     </button>
@@ -118,14 +115,14 @@ export function Sidebar({
         })}
 
         {filteredChannels.length === 0 && (
-          <p className="px-2 py-4 text-xs text-zinc-600">
+          <p className="px-2 py-4 text-xs text-muted-foreground">
             No matching channels.
           </p>
         )}
       </nav>
 
-      <div className="border-t border-white/[0.07] px-5 py-4">
-        <p className="text-[10px] text-zinc-600">
+      <div className="border-t border-border  px-5 py-4">
+        <p className="text-[10px] text-muted-foreground">
           NASA SMAP / MSL Dataset
         </p>
       </div>

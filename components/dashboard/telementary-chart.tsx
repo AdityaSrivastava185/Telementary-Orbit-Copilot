@@ -41,18 +41,18 @@ export function TelemetryChart({
   );
 
   return (
-    <section className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#18181c]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-4">
+    <section className="overflow-hidden rounded-xl border border-border bg-background">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
         <div>
-          <h3 className="text-sm font-medium text-zinc-100">
+          <h3 className="text-sm font-medium text-foreground">
             Telemetry signal
           </h3>
-          <p className="mt-1 text-xs text-zinc-500">
+          <p className="mt-1 text-xs text-muted-foreground">
             Normalized measurements across {channel.numValues.toLocaleString()} timesteps
           </p>
         </div>
 
-        <div className="flex items-center gap-4 text-[11px] text-zinc-400">
+        <div className="flex items-center gap-4 text-[11px] text-muted-foreground">
           <div className="flex items-center gap-2">
             <span className="h-0.5 w-4 bg-orange-400" />
             Telemetry
@@ -67,7 +67,7 @@ export function TelemetryChart({
       <div className="p-4 pt-6 sm:p-6">
         <ChartContainer
           config={chartConfig}
-          className="h-[350px] w-full"
+          className="h-[200px] w-full"
         >
           <LineChart
             data={chartData}
@@ -145,7 +145,7 @@ export function TelemetryChart({
           </LineChart>
         </ChartContainer>
 
-        <div className="mt-3 flex items-center justify-between border-t border-white/[0.06] pt-3 text-[10px] text-zinc-600">
+        <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-[10px] text-muted-foreground">
           <span>X axis: timestep index</span>
           <span>
             Showing {chartData.length.toLocaleString()} of{" "}

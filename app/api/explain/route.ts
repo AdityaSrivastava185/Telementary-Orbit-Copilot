@@ -10,8 +10,6 @@ import { EXPLAIN_SYSTEM, EXPLAIN_PROMPT_VERSION } from "@/lib/llm/prompts";
 import { buildExplainInput, findAnomaly } from "@/lib/llm/build-explain-input";
 import type { ProcessedChannel } from "@/lib/data/types";
 
-// export const runtime = "nodejs";
-
 export function getModel() {
   const id = process.env.LLM_MODEL;
   if (!id) throw new Error("LLM_MODEL is not set");
